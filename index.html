@@ -10,7 +10,6 @@
 <title>Carlota Díaz</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -359,7 +358,6 @@ nav {
 </div>
 
 <script>
-gsap.registerPlugin(ScrollTrigger);
 
 // ─── DATOS DE PROYECTOS ───────────────────────────────────────────────────
 const PROJECTS = [
@@ -768,47 +766,6 @@ function setInert(el, value) {
 
 gsap.ticker.lagSmoothing(0);
 gsap.ticker.add(animate);
-
-// ─── CARD DEAL (scrub atado al scroll) ───────────────────────────────────
-(function initCardDeal() {
-  const grid  = document.getElementById('work-grid');
-  const tiles = [...grid.querySelectorAll('.project-tile')];
-  const rots  = tiles.map(() => gsap.utils.random(-30, 30));
-
-  let st;
-
-  function build() {
-    if (st) st.kill();
-    gsap.set(tiles, { clearProps: 'all' });
-
-    const gW = grid.offsetWidth, gH = grid.offsetHeight;
-
-    // Timeline: cada carta va desde el centro apilado hasta su celda
-    const tl = gsap.timeline();
-    tiles.forEach((t, i) => {
-      const cx = gW / 2 - (t.offsetLeft + t.offsetWidth  / 2);
-      const cy = gH / 2 - (t.offsetTop  + t.offsetHeight / 2);
-      tl.from(t,
-        { x: cx, y: cy, rotation: rots[i], scale: 0.88, opacity: 0, ease: 'power4.out' },
-        i * 0.13
-      );
-    });
-
-    // ScrollTrigger: empieza cuando Work ocupa el 100% de pantalla
-    // (scroll nativo llega a TRANS * scrollUnit(), que es cuando wP === 1)
-    st = ScrollTrigger.create({
-      animation:           tl,
-      trigger:             '#scroll-track',
-      start:               () => `top+=${TRANS * scrollUnit()} top`,
-      end:                 () => `top+=${TRANS * scrollUnit() * 1.5} top`,
-      scrub:               0.8,
-      invalidateOnRefresh: true
-    });
-  }
-
-  build();
-  window.addEventListener('resize', build);
-})();
 
 const sectionMap = { work: 1, about: 2, contact: 3 };
 document.querySelectorAll('nav a[href^="#"]').forEach(link => {

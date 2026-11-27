@@ -10,6 +10,11 @@
 <title>Carlota Díaz</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+  // Aplica el tema guardado antes de pintar, para que no parpadee en oscuro
+  try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (_) {}
+  window._ink = document.documentElement.dataset.theme === 'light' ? '15,15,15' : '240,240,240';
+</script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -17,10 +22,29 @@
   --bg:      #0a0a0a;
   --bg-alt:  #111111;
   --text:    #f0f0f0;
-  --muted:   rgba(240,240,240,0.55);
-  --line:    rgba(240,240,240,0.12);
+  --muted:   rgba(var(--text-rgb),0.55);
+  --line:    rgba(var(--text-rgb),0.12);
   --grid-bg: #1c1c1c;
   --accent:  #E8571A;
+  /* Canales RGB para transparencias y para los canvas */
+  --text-rgb: 240,240,240;
+  --bg-rgb:   10,10,10;
+  --grid-hover:   #242424;
+  --tile-info-bg: rgba(0,0,0,0.82);
+}
+
+/* Modo claro: negro y blanco se invierten, el resto de colores se mantiene */
+:root[data-theme="light"] {
+  --bg:      #f5f5f5;
+  --bg-alt:  #eeeeee;
+  --text:    #0f0f0f;
+  --muted:   rgba(15,15,15,0.6);
+  --line:    rgba(15,15,15,0.12);
+  --grid-bg: #e3e3e3;
+  --text-rgb: 15,15,15;
+  --bg-rgb:   245,245,245;
+  --grid-hover:   #dbdbdb;
+  --tile-info-bg: rgba(255,255,255,0.82);
 }
 
 * { scrollbar-width: none; }
@@ -80,7 +104,7 @@ html, body {
   min-height: 0; overflow: hidden; cursor: pointer;
   transition: background 0.3s ease, outline 0.3s ease;
 }
-.project-tile:hover { background: #242424; outline: 1px solid rgba(232,87,26,0.4); }
+.project-tile:hover { background: var(--grid-hover); outline: 1px solid rgba(232,87,26,0.4); }
 .project-tile:hover .tile-info,
 .project-tile:focus-visible .tile-info { opacity: 1; transform: translateY(0); }
 .project-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -105,14 +129,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .tile-cover.hidden { opacity: 0; }
 .tile-info {
   position: absolute; bottom: 0; left: 0; right: 0; padding: 12px 14px;
-  background: rgba(0,0,0,0.82);
+  background: var(--tile-info-bg);
   opacity: 0; transform: translateY(4px); transition: opacity 0.3s ease, transform 0.3s ease;
   z-index: 2;
 }
 .tile-brand { display: block; font-size: 0.55rem; text-transform: uppercase; letter-spacing: 0.18em; color: var(--accent); margin-bottom: 3px; }
 .tile-title { display: block; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.78rem; color: var(--text); line-height: 1.2; }
 
-.about-text { max-width: 480px; font-size: 1.05rem; line-height: 1.8; font-weight: 300; color: rgba(240,240,240,0.75); }
+.about-text { max-width: 480px; font-size: 1.05rem; line-height: 1.8; font-weight: 300; color: rgba(var(--text-rgb),0.75); }
 
 .contact-heading {
   font-size: 1.05rem; font-weight: 300; line-height: 1.8; color: var(--text);
@@ -127,7 +151,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 
 .contact-link {
   font-family: 'Space Grotesk', sans-serif; font-weight: 400; font-size: 1.05rem;
-  text-decoration: none; color: rgba(240,240,240,0.75); border-bottom: 1px solid var(--line);
+  text-decoration: none; color: rgba(var(--text-rgb),0.75); border-bottom: 1px solid var(--line);
   padding-bottom: 4px; transition: border-color 0.3s ease, color 0.3s ease;
 }
 .contact-link:hover { color: var(--accent); border-color: var(--accent); }
@@ -135,7 +159,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 
 nav {
   position: fixed; top: 0; width: 100%; z-index: 100;
-  background: rgba(10,10,10,0.7); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  background: rgba(var(--bg-rgb),0.7); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
   display: flex; justify-content: space-between; align-items: center;
   padding: 22px 32px;
 }
@@ -143,6 +167,16 @@ nav {
 .nav-links { display: flex; gap: 28px; }
 .nav-links a { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; text-decoration: none; color: var(--muted); transition: color 0.3s ease; }
 .nav-links a:hover { color: var(--accent); }
+
+/* Botón de modo claro/oscuro: un círculo partido, en el color del nav */
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: none; padding: 0; cursor: pointer;
+  color: var(--muted); transition: color 0.3s ease;
+}
+.theme-toggle:hover { color: var(--accent); }
+.theme-toggle svg { width: 13px; height: 13px; display: block; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+:root[data-theme="light"] .theme-toggle svg { transform: rotate(180deg); }
 
 #project-detail {
   position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh;
@@ -157,7 +191,7 @@ nav {
   flex-shrink: 0;
   display: flex; align-items: center; justify-content: space-between;
   padding: 18px 32px;
-  background: rgba(10,10,10,0.8); backdrop-filter: blur(20px);
+  background: rgba(var(--bg-rgb),0.8); backdrop-filter: blur(20px);
   border-bottom: 0.5px solid var(--line);
   position: relative; z-index: 10;
 }
@@ -201,7 +235,7 @@ nav {
 }
 .detail-description {
   font-size: 1rem; line-height: 1.8; font-weight: 300;
-  color: rgba(240,240,240,0.7); max-width: 560px;
+  color: rgba(var(--text-rgb),0.7); max-width: 560px;
 }
 .detail-video-wrap {
   position: relative; width: 100%; padding-bottom: 56.25%;
@@ -239,6 +273,7 @@ nav {
   /* Zona táctil de ~45px de alto sin mover el diseño: el padding la amplía
      y el margen negativo lo compensa */
   .nav-links a { font-size: 0.62rem; letter-spacing: 0.1em; padding: 16px 6px; margin: -16px -6px; }
+  .theme-toggle { padding: 16px 8px; margin: -16px -8px; }
   .text-display-xl { font-size: 3rem; }
   .hero-sub { font-size: 0.65rem; letter-spacing: 0.2em; }
   #work { padding: 72px 16px 16px; overflow-y: auto; }
@@ -266,6 +301,9 @@ nav {
     <a href="#work">Work</a>
     <a href="#about">About</a>
     <a href="#contact">Contact</a>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Modo claro" aria-pressed="false">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 0 0 13z" fill="currentColor"/></svg>
+    </button>
   </div>
 </nav>
 
@@ -537,7 +575,7 @@ function navigateTo(newIdx, direction) {
   const incoming = buildScrollDiv(newIdx);
   incoming.style.position = 'absolute';
   incoming.style.inset = '0';
-  incoming.style.background = '#0a0a0a';
+  incoming.style.background = 'var(--bg)';
   incoming.style.transform = direction === 'next' ? 'translateX(100%)' : 'translateX(-100%)';
   incoming.style.transition = 'transform 0.75s cubic-bezier(0.16, 1, 0.3, 1)';
   incoming.style.zIndex = '5';
@@ -767,6 +805,35 @@ function setInert(el, value) {
 gsap.ticker.lagSmoothing(0);
 gsap.ticker.add(animate);
 
+// ─── MODO CLARO / OSCURO ─────────────────────────────────────────────────
+(function initThemeToggle() {
+  const root = document.documentElement;
+  const btn  = document.getElementById('theme-toggle');
+
+  function sync() {
+    const light = root.dataset.theme === 'light';
+    window._ink = light ? '15,15,15' : '240,240,240';
+    btn.setAttribute('aria-pressed', String(light));
+    btn.setAttribute('aria-label', light ? 'Modo oscuro' : 'Modo claro');
+  }
+
+  function toggle() {
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    const apply = () => {
+      if (next === 'light') root.dataset.theme = 'light';
+      else delete root.dataset.theme;
+      sync();
+    };
+    try { localStorage.setItem('theme', next); } catch (_) {}
+    // Fundido entre temas donde el navegador lo permite
+    if (document.startViewTransition) document.startViewTransition(apply);
+    else apply();
+  }
+
+  btn.addEventListener('click', toggle);
+  sync();
+})();
+
 const sectionMap = { work: 1, about: 2, contact: 3 };
 document.querySelectorAll('nav a[href^="#"]').forEach(link => {
   link.addEventListener('click', e => {
@@ -830,7 +897,7 @@ document.querySelectorAll('nav a[href^="#"]').forEach(link => {
         for (let x = r.left; x < r.right; x += step) {
           if (Math.random() > 0.55) continue;
           const isBottom = y > r.bottom - 36;
-          const color = isBottom ? (y > r.bottom - 20 ? '#c4c4c4' : '#E8571A') : `hsl(0,0%,${32 + Math.random() * 20 | 0}%)`;
+          const color = isBottom ? (y > r.bottom - 20 ? 'ink:0.75' : '#E8571A') : `hsl(0,0%,${32 + Math.random() * 20 | 0}%)`;
           const { tx, ty } = scatter(x, y, W, H);
           pts.push({ ox: x, oy: y, tx, ty, color, char: CHARS[Math.random() * CHARS.length | 0], timer: (Math.random() * 24) | 0 });
         }
@@ -843,7 +910,7 @@ document.querySelectorAll('nav a[href^="#"]').forEach(link => {
         for (let y = r.top; y < r.bottom; y += 5) {
           if (Math.random() > 0.5) continue;
           const { tx, ty } = scatter(x, y, W, H);
-          pts.push({ ox: x, oy: y, tx, ty, color: 'rgba(240,240,240,0.45)', char: CHARS[Math.random() * CHARS.length | 0], timer: (Math.random() * 24) | 0 });
+          pts.push({ ox: x, oy: y, tx, ty, color: 'ink:0.45', char: CHARS[Math.random() * CHARS.length | 0], timer: (Math.random() * 24) | 0 });
         }
       }
     }
@@ -860,7 +927,7 @@ document.querySelectorAll('nav a[href^="#"]').forEach(link => {
         for (let x = r.left; x < r.right; x += step) {
           if (Math.random() > 0.5) continue;
           const midX = r.left + r.width * 0.35;
-          const color = (x > midX && x < midX + r.width * 0.3) ? '#E8571A' : 'rgba(240,240,240,0.7)';
+          const color = (x > midX && x < midX + r.width * 0.3) ? '#E8571A' : 'ink:0.7';
           const { tx, ty } = scatter(x, y, W, H);
           pts.push({ ox: x, oy: y, tx, ty, color, char: CHARS[Math.random() * CHARS.length | 0], timer: (Math.random() * 24) | 0 });
         }
@@ -873,7 +940,7 @@ document.querySelectorAll('nav a[href^="#"]').forEach(link => {
         for (let y = r.top; y < r.bottom; y += 5) {
           if (Math.random() > 0.5) continue;
           const { tx, ty } = scatter(x, y, W, H);
-          pts.push({ ox: x, oy: y, tx, ty, color: 'rgba(240,240,240,0.4)', char: CHARS[Math.random() * CHARS.length | 0], timer: (Math.random() * 24) | 0 });
+          pts.push({ ox: x, oy: y, tx, ty, color: 'ink:0.4', char: CHARS[Math.random() * CHARS.length | 0], timer: (Math.random() * 24) | 0 });
         }
       }
     }
@@ -907,7 +974,7 @@ document.querySelectorAll('nav a[href^="#"]').forEach(link => {
           if (alpha <= 0.01) continue;
           if (--p.timer <= 0) { p.char = CHARS[Math.random() * CHARS.length | 0]; p.timer = (8 + Math.random() * 20) | 0; }
           ctx.globalAlpha = alpha;
-          ctx.fillStyle = p.color;
+          ctx.fillStyle = p.color.startsWith('ink:') ? `rgba(${window._ink},${p.color.slice(4)})` : p.color;
           ctx.fillText(p.char, p.ox + (p.tx - p.ox) * t, p.oy + (p.ty - p.oy) * t);
         }
         ctx.globalAlpha = 1;
@@ -1027,13 +1094,13 @@ document.querySelectorAll('nav a[href^="#"]').forEach(link => {
     ctx.clearRect(0, 0, W, H);
     if (sn.over) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#f0f0f0'; ctx.globalAlpha = 1;
+      ctx.fillStyle = `rgb(${window._ink})`; ctx.globalAlpha = 1;
       ctx.font = 'bold 28px Syne, sans-serif';
       ctx.fillText('GAME OVER', W / 2, H / 2 - 30);
       ctx.font = '13px Space Grotesk, sans-serif';
-      ctx.fillStyle = 'rgba(240,240,240,0.5)';
+      ctx.fillStyle = `rgba(${window._ink},0.5)`;
       ctx.fillText(`score  ${sn.score}`, W / 2, H / 2 + 8);
-      ctx.fillStyle = 'rgba(240,240,240,0.25)';
+      ctx.fillStyle = `rgba(${window._ink},0.25)`;
       ctx.fillText('[ enter ]  reintentar    [ esc ]  salir', W / 2, H / 2 + 32);
       return;
     }
@@ -1045,13 +1112,13 @@ document.querySelectorAll('nav a[href^="#"]').forEach(link => {
     const headChars = { '1,0': '>', '-1,0': '<', '0,-1': '^', '0,1': 'v' };
     sn.body.forEach((c, i) => {
       ctx.globalAlpha = Math.max(0.25, 1 - i * (0.6 / sn.body.length));
-      ctx.fillStyle = i === 0 ? '#f0f0f0' : 'rgba(240,240,240,0.75)';
+      ctx.fillStyle = i === 0 ? `rgb(${window._ink})` : `rgba(${window._ink},0.75)`;
       const ch = i === 0 ? (headChars[`${sn.dir.dx},${sn.dir.dy}`] || '>') : (i % 2 === 0 ? 'o' : '#');
       ctx.fillText(ch, c.x * CELL + CELL / 2, c.y * CELL + CELL / 2);
     });
     ctx.globalAlpha = 1;
     ctx.font = '11px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillStyle = 'rgba(240,240,240,0.25)';
+    ctx.fillStyle = `rgba(${window._ink},0.25)`;
     ctx.fillText(`score  ${sn.score}`, 20, 20);
     ctx.fillText('[ esc ] salir', 20, 36);
   }
@@ -1086,7 +1153,7 @@ document.querySelectorAll('nav a[href^="#"]').forEach(link => {
     heroSub.style.opacity = Math.max(0, 1 - wP * 3).toString();
     ctx.clearRect(0, 0, W, H);
     ctx.font = `${window.innerWidth < 768 ? 2 : 5}px monospace`;
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#f0f0f0';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = `rgb(${window._ink})`;
     for (const p of particles) {
       const targetX = p.ox + (p.tx - p.ox) * t;
       const targetY = p.oy + (p.ty - p.oy) * t;
